@@ -631,6 +631,13 @@ assert 'rel="manifest" href="/pwa/guest.webmanifest"' in pub.get("/").get_data(a
 assert "/pwa/admin.webmanifest" in pub.get("/admin/login").get_data(as_text=True) or "/pwa/admin.webmanifest" in adm.get("/admin").get_data(as_text=True)
 assert "No internet" in pub.get("/pwa/offline").get_data(as_text=True)
 print("ok  app can be installed on a phone (manifest, icons, service worker)")
+# the server must never wait for a keypress when it starts on boot
+import netutil as _nu
+assert _nu.can_ask(False, True, True, {}) is True
+assert _nu.can_ask(False, True, True, {"NO_BROWSER": "1"}) is False      # start-on-boot / server run
+assert not _nu.can_ask(True, True, True, {}) and not _nu.can_ask(False, False, True, {}) and not _nu.can_ask(False, True, False, {})
+print("ok  start-up never waits for a keypress when run as a server")
+
 
 
 

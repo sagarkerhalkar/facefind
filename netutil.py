@@ -148,12 +148,19 @@ def ensure_cert(folder, extra_names=()):
     return cert_f, key_f
 
 
+def can_ask(already, is_windows, has_console, env):
+    """Only a person at a keyboard may be asked. A start-on-boot or server run
+    (NO_BROWSER set) has a hidden console that nobody can type into, so asking
+    there would freeze the server before it opens its port."""
+    return is_windows and not already and has_console and not env.get("NO_BROWSER")
+
+
 def offer_trust(cert_f):
     """Windows only, asked once: add the app's own certificate to this
     user's trusted list so the browser on THIS computer shows no warning.
     The certificate can only vouch for this app, nothing else."""
     marker = Path(cert_f).parent / "trusted"
-    if os.name != "nt" or marker.exists() or not sys.stdin.isatty():
+    if not can_ask(marker.exists(), os.name == "nt", sys.stdin.isatty(), os.environ):
         return
     print("\nThe browser will warn 'connection is not private' because the")
     print("HTTPS certificate is made by this app.")
